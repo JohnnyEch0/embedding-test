@@ -259,6 +259,8 @@ func _history_next() -> void:
 		return
 	if _history_index < 0:
 		return
+	if _history_index >= _history.size():
+		return # already past the newest entry (draft position)
 	if _history_index == _history.size() - 1:
 		_history_index = _history.size()
 		_line.text = _draft

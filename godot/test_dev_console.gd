@@ -61,6 +61,7 @@ func _init() -> void:
 	_test_commands()
 	_test_export()
 	_test_toggle()
+	_test_history()
 	# _test_submit_focus needs the tree to advance (focus is viewport
 	# state that settles on the first frame, not on add_child) — wired
 	# up in _initialize, driven per frame.
@@ -353,6 +354,30 @@ func _test_toggle() -> void:
 	_console._input(ev)
 	_expect(_console.open == false, "closes on the bound key")
 	player.free()
+	_cleanup()
+
+## Up/Down history walk, incl. the crash case: Down at the draft
+## position (index == size, the state after a submit or a wrap-past-
+## newest) must be a no-op, not an out-of-bounds read.
+func _test_history() -> void:
+	_setup()
+	_console._on_text_submitted("list star")
+	_console._on_text_submitted("help")
+	_expect(_console._history.size() == 2, "two commands in history")
+	_console._history_prev()
+	_expect(_console._line.text == "help", "Up once: newest command")
+	_console._history_prev()
+	_expect(_console._line.text == "list star", "Up twice: oldest command")
+	_console._history_prev()
+	_expect(_console._line.text == "list star", "Up at the oldest: clamped")
+	_console._history_next()
+	_expect(_console._line.text == "help", "Down: newest command")
+	_console._history_next()
+	_expect(_console._line.text == "", "Down past newest: draft")
+	_console._history_next()
+	_expect(_console._line.text == "", "Down at draft: no-op (no crash)")
+	_console._history_prev()
+	_expect(_console._line.text == "help", "Up after draft no-op: newest")
 	_cleanup()
 
 ## Godot 4.7 LineEdit ends editing (releases focus) on submit by default;
