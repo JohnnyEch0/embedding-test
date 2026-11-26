@@ -11,9 +11,10 @@ extends SceneTree
 ## Camera3D / fake Spheres with synthetic MeshInstance3D stars, feeds
 ## commands via _execute(), and checks the values on the nodes.
 ##
-## Not covered headless: opening/closing on the ^ key and LineEdit focus/
-## history (need a live GUI), and the visual effect of the settings —
-## manual verification (run the game, press ^).
+## Not covered headless: opening/closing on the ^ key, real keystroke
+## dispatch (typing/Enter via the OS event path) and the visual effect of
+## the settings — manual verification (run the game, press ^). Focus state
+## and the submit re-focus are covered (_test_submit_focus).
 
 const DevConsoleScript := preload("res://dev_console.gd")
 const StarSettingsScript := preload("res://star_settings.gd")
@@ -24,6 +25,7 @@ var _console: Node
 var _env: WorldEnvironment
 var _camera: Camera3D
 var _spheres: FakeSpheres
+var _focus_stage := 0
 
 
 func _cleanup() -> void:
@@ -59,8 +61,35 @@ func _init() -> void:
 	_test_commands()
 	_test_export()
 	_test_toggle()
-	print("%d checks, %d failures" % [_checks, _failures])
-	quit(1 if _failures > 0 else 0)
+	# _test_submit_focus needs the tree to advance (focus is viewport
+	# state that settles on the first frame, not on add_child) — wired
+	# up in _initialize, driven per frame.
+	_focus_setup()
+
+
+func _initialize() -> void:
+	process_frame.connect(_on_frame)
+
+
+func _on_frame() -> void:
+	match _focus_stage:
+		0:
+			root.add_child(_console)
+			_focus_stage = 1
+		1:
+			_console._open()
+			_expect(_console._line.has_focus(), "LineEdit focused after open")
+			_focus_stage = 2
+		2:
+			_console._on_text_submitted("help")
+			_expect(_console._line.has_focus(), "LineEdit still focused after a command")
+			_focus_stage = 3
+		3:
+			_console._close()
+			_expect(not _console._line.has_focus(), "LineEdit unfocused after close")
+			_cleanup()
+			print("%d checks, %d failures" % [_checks, _failures])
+			quit(1 if _failures > 0 else 0)
 
 
 # ---------------------------------------------------------------------------
@@ -325,3 +354,10 @@ func _test_toggle() -> void:
 	_expect(_console.open == false, "closes on the bound key")
 	player.free()
 	_cleanup()
+
+## Godot 4.7 LineEdit ends editing (releases focus) on submit by default;
+## the console opts out and re-grabs focus itself, so a command never
+## kicks the user out of the input line. Runs from _process (see _init).
+func _focus_setup() -> void:
+	_setup()
+	_expect(_console._line.keep_editing_on_text_submit, "LineEdit keeps editing on submit")

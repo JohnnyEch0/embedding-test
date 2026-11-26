@@ -192,6 +192,9 @@ func _build_ui() -> void:
 	_line.custom_minimum_size = Vector2(0, 34)
 	_line.text_submitted.connect(_on_text_submitted)
 	_line.gui_input.connect(_on_input_gui)
+	# Godot 4.7 LineEdit ends editing (releases focus) on submit unless this
+	# is set — without it every command kicks the user out of the input.
+	_line.keep_editing_on_text_submit = true
 	vbox.add_child(_line)
 
 	print_log("dev console — type 'help' for commands")
@@ -225,6 +228,10 @@ func _on_text_submitted(text: String) -> void:
 		_draft = ""
 		_execute(cmd)
 	_line.clear()
+	# Defense in depth: whatever released the focus, the next command
+	# should be typeable without re-toggling the console.
+	if open and is_inside_tree():
+		_line.grab_focus()
 
 
 func _on_input_gui(event: InputEvent) -> void:
