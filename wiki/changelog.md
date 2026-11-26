@@ -35,6 +35,9 @@ context, `KANBAN.md`.
   now sets `keep_editing_on_text_submit` and re-grabs focus after every
   command; `test_dev_console.gd` gained a frame-driven focus check
   (`7f422c6`).
+- **Console history Down crash fixed**: Down at the draft position (right
+  after a submit, or after wrapping past the newest entry) read past the
+  history array end; it is a no-op now (`86d6eb2`).
 - **Intro EmbStar reuse + camera framing** (card [28], PR #22 follow-ups):
   intro stars reuse `emb_star.tscn` (the app's basic visualization unit)
   instead of hand-rolled meshes — EmbStar's fixed-size `Label3D` fixes the
