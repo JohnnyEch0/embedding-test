@@ -62,6 +62,7 @@ func _init() -> void:
 	_test_export()
 	_test_toggle()
 	_test_history()
+	_test_scene_wiring()
 	# _test_submit_focus needs the tree to advance (focus is viewport
 	# state that settles on the first frame, not on add_child) — wired
 	# up in _initialize, driven per frame.
@@ -379,6 +380,20 @@ func _test_history() -> void:
 	_console._history_prev()
 	_expect(_console._line.text == "help", "Up after draft no-op: newest")
 	_cleanup()
+
+## main.tscn wiring regression: the DevConsole node must carry
+## node_paths=PackedStringArray(...) — without it Godot assigns the
+## NodePath exports as plain values and they stay null at runtime
+## (movement/mouse stay live while open; settings never reach the
+## scene; see the 2026-11-26 input-isolation fix).
+func _test_scene_wiring() -> void:
+	var inst: Node = (load("res://main.tscn") as PackedScene).instantiate()
+	var console: Node = inst.get_node("DevConsole")
+	_expect(console.environment != null, "main.tscn wires environment")
+	_expect(console.camera != null, "main.tscn wires camera")
+	_expect(console.spheres != null, "main.tscn wires spheres")
+	_expect(console.player == inst.get_node("CharacterBody3D"), "main.tscn wires player")
+	inst.free()
 
 ## Godot 4.7 LineEdit ends editing (releases focus) on submit by default;
 ## the console opts out and re-grabs focus itself, so a command never

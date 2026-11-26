@@ -101,7 +101,7 @@ f/g/h - x/y/z dim (+shift back)
 label_settings = SubResource("LabelSettings_lquwl")
 script = ExtResource("6_7mycd")
 
-[node name="DevConsole" type="CanvasLayer" parent="."]
+[node name="DevConsole" type="CanvasLayer" parent="." node_paths=PackedStringArray("environment", "camera", "spheres", "player")]
 layer = 2
 script = ExtResource("9_console")
 environment = NodePath("../WorldEnvironment")
