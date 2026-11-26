@@ -4,7 +4,7 @@ title: EmbVis Changelog
 description: Notable changes to the EmbVis project, newest first.
 tags: [changelog]
 status: stable
-generated: { by: pi/1.5.2, at: 2026-11-26T10:08:42Z }
+generated: { by: pi/1.5.2, at: 2026-11-26T13:00:42Z }
 sources:
   - id: kanban
     resource: KANBAN.md
@@ -28,6 +28,13 @@ context, `KANBAN.md`.
 
 ## 2026-11-26
 
+- **Console submit no longer drops the input focus**: Godot 4.7 `LineEdit`
+  ends editing (releases focus) when text is submitted by default; combined
+  with the console's input swallowing, one executed command left the input
+  line unreachable until the console was closed and reopened. The console
+  now sets `keep_editing_on_text_submit` and re-grabs focus after every
+  command; `test_dev_console.gd` gained a frame-driven focus check
+  (`7f422c6`).
 - **Intro EmbStar reuse + camera framing** (card [28], PR #22 follow-ups):
   intro stars reuse `emb_star.tscn` (the app's basic visualization unit)
   instead of hand-rolled meshes — EmbStar's fixed-size `Label3D` fixes the

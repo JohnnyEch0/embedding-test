@@ -4,13 +4,13 @@ title: Dev Console (Star/Light Tuning)
 description: In-game console (^ key) that live-tunes star material, per-star OmniLight3D, WorldEnvironment glow/fog, camera, and the Forward+ cluster limit; exports the chosen values as JSON.
 tags: [godot, dev-console, rendering, star, light, tuning]
 status: stable
-generated: { by: pi/1.5.2, at: 2026-11-25T15:31:25Z }
+generated: { by: pi/1.5.2, at: 2026-11-26T13:00:42Z }
 stale_after: 2027-02-25T00:00:00Z
 sources:
   - id: devconsolegd
     resource: godot/dev_console.gd
     title: dev_console.gd (UI, input isolation, applier)
-    last_modified: 2026-11-25
+    last_modified: 2026-11-26
   - id: starsgd
     resource: godot/star_settings.gd
     title: star_settings.gd (StarSettings model)
@@ -18,8 +18,8 @@ sources:
   - id: testconsole
     resource: godot/test_dev_console.gd
     title: test_dev_console.gd (headless console/applier tests)
-    last_modified: 2026-11-25
-usage_window: { from: 2026-11-25, to: 2026-11-25 }
+    last_modified: 2026-11-26
+usage_window: { from: 2026-11-25, to: 2026-11-26 }
 ---
 
 # Dev Console (Star/Light Tuning)
@@ -63,6 +63,11 @@ Rebind in Project Settings → Input Map if needed.
   `_shortcut_input` swallows everything the console did not claim — the game
   input (`InputHandler`, `CharacterBody3D`) is dead, but `AutoOrbit` is
   `_process`-driven and keeps orbiting, so the scene stays alive.
+- Submit keeps the focus: Godot 4.7 `LineEdit` ends editing (releases
+  focus) on submit by default, which — with the swallowing above — left
+  the input line unreachable after one command until close+reopen. The
+  console sets `keep_editing_on_text_submit` and re-grabs focus after
+  every command (`7f422c6`).
 - Command history: Up/Down in the `LineEdit`; log capped at 200 lines.
 
 ## Commands
@@ -129,9 +134,11 @@ clamping, relative adjusts, `changed`, `to_dict`) and `test_dev_console.gd`
 (constructed off-tree via the public `setup()`; commands through `_execute()`,
 applier checked against synthetic `Environment` / `Camera3D` / `MeshInstance3D`
 + `OmniLight3D` nodes, rebuild re-apply, one-shot light harvest, export JSON,
-toggle incl. the bound-key path). Not covered headless: visual result,
-`LineEdit` focus/history interaction — manual verification (run the game,
-press `^`).
+toggle incl. the bound-key path, and a frame-driven focus check: focused
+after open, still focused after a submitted command, unfocused after close).
+Not covered headless: visual result, real keystroke dispatch into the
+`LineEdit` (typing/Enter via the OS event path) — manual verification (run
+the game, press `^`).
 
 ## Related
 
