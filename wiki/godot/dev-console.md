@@ -11,6 +11,10 @@ sources:
     resource: godot/dev_console.gd
     title: dev_console.gd (UI, input isolation, applier)
     last_modified: 2026-11-26
+  - id: maintscn
+    resource: godot/main.tscn
+    title: main.tscn (DevConsole node wiring)
+    last_modified: 2026-11-26
   - id: starsgd
     resource: godot/star_settings.gd
     title: star_settings.gd (StarSettings model)
@@ -45,6 +49,15 @@ console applies every change immediately and survives star rebuilds.
 
 `Spheres`, `main.gd`, and `InputHandler` are untouched — the console is a
 CanvasLayer wired via exported NodePaths.
+
+**Wiring gotcha (fixed 2026-11-26):** the DevConsole node in `main.tscn`
+must carry `node_paths=PackedStringArray("environment", "camera",
+"spheres", "player")`. A hand-edited `.tscn` without that attribute
+assigns the NodePaths as plain values and every export stays null at
+runtime — silently: no harvest, no settings applied, no
+`player.manual = false` (movement and mouse view stayed live while the
+console was open). `test_dev_console.gd` has a scene-wiring regression
+check for exactly this (`4c036b7`).
 
 ## Key binding
 
