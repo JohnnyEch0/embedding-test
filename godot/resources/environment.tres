@@ -1,0 +1,47 @@
+[gd_resource type="Environment" format=3 uid="uid://3080cs02ogjw"]
+
+[ext_resource type="Shader" uid="uid://d0ghiwya5633m" path="res://stars/space.gdshader" id="1_f7h4m"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_h2yge"]
+shader = ExtResource("1_f7h4m")
+shader_parameter/noise_scale = 8.0
+shader_parameter/noise_strength = 0.04
+shader_parameter/tint_a = Color(0.01, 0.015, 0.03, 1)
+shader_parameter/tint_b = Color(0.03, 0.01, 0.025, 1)
+
+[sub_resource type="Sky" id="Sky_x8060"]
+sky_material = SubResource("ShaderMaterial_h2yge")
+
+[resource]
+background_mode = 2
+background_energy_multiplier = 8.23
+sky = SubResource("Sky_x8060")
+reflected_light_source = 1
+tonemap_exposure = 0.69
+ssr_fade_in = 0.27037507
+glow_enabled = true
+glow_levels/1 = 6.89
+glow_levels/2 = 5.46
+glow_levels/3 = 6.25
+glow_levels/4 = 5.55
+glow_levels/5 = 5.17
+glow_levels/6 = 4.24
+glow_levels/7 = 3.58
+glow_intensity = 0.8
+glow_strength = 0.8
+glow_hdr_threshold = 1.45
+glow_hdr_scale = 1.93
+glow_hdr_luminance_cap = 17.82
+glow_map_strength = 0.0
+fog_light_energy = 0.81
+fog_sun_scatter = 0.19
+fog_density = 0.0
+fog_aerial_perspective = 0.154
+fog_sky_affect = 0.09
+fog_height = 242.37
+fog_height_density = 11.4446
+volumetric_fog_density = 0.01
+volumetric_fog_sky_affect = 0.2
+adjustment_enabled = true
+adjustment_contrast = 1.11
+adjustment_saturation = 1.28
